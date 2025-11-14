@@ -1,0 +1,157 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.designpatterns'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+    // JUnit 5 for testing
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.1'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.10.1'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Configure main class for each pattern
+// Each pattern package will have its own main class that can be run individually
+task runSingleton(type: JavaExec) {
+    group = 'Design Patterns - Creational'
+    description = 'Run Singleton pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.creational.singleton.SingletonDemo'
+}
+
+task runFactory(type: JavaExec) {
+    group = 'Design Patterns - Creational'
+    description = 'Run Factory pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.creational.factory.FactoryDemo'
+}
+
+task runAbstractFactory(type: JavaExec) {
+    group = 'Design Patterns - Creational'
+    description = 'Run Abstract Factory pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.creational.abstractfactory.AbstractFactoryDemo'
+}
+
+task runBuilder(type: JavaExec) {
+    group = 'Design Patterns - Creational'
+    description = 'Run Builder pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.creational.builder.BuilderDemo'
+}
+
+task runPrototype(type: JavaExec) {
+    group = 'Design Patterns - Creational'
+    description = 'Run Prototype pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.creational.prototype.PrototypeDemo'
+}
+
+task runAdapter(type: JavaExec) {
+    group = 'Design Patterns - Structural'
+    description = 'Run Adapter pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.structural.adapter.AdapterDemo'
+}
+
+task runBridge(type: JavaExec) {
+    group = 'Design Patterns - Structural'
+    description = 'Run Bridge pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.structural.bridge.BridgeDemo'
+}
+
+task runComposite(type: JavaExec) {
+    group = 'Design Patterns - Structural'
+    description = 'Run Composite pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.structural.composite.CompositeDemo'
+}
+
+task runDecorator(type: JavaExec) {
+    group = 'Design Patterns - Structural'
+    description = 'Run Decorator pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.structural.decorator.DecoratorDemo'
+}
+
+task runFacade(type: JavaExec) {
+    group = 'Design Patterns - Structural'
+    description = 'Run Facade pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.structural.facade.FacadeDemo'
+}
+
+task runProxy(type: JavaExec) {
+    group = 'Design Patterns - Structural'
+    description = 'Run Proxy pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.structural.proxy.ProxyDemo'
+}
+
+task runObserver(type: JavaExec) {
+    group = 'Design Patterns - Behavioral'
+    description = 'Run Observer pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.behavioral.observer.ObserverDemo'
+}
+
+task runStrategy(type: JavaExec) {
+    group = 'Design Patterns - Behavioral'
+    description = 'Run Strategy pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.behavioral.strategy.StrategyDemo'
+}
+
+task runCommand(type: JavaExec) {
+    group = 'Design Patterns - Behavioral'
+    description = 'Run Command pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.behavioral.command.CommandDemo'
+}
+
+task runTemplateMethod(type: JavaExec) {
+    group = 'Design Patterns - Behavioral'
+    description = 'Run Template Method pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.behavioral.templatemethod.TemplateMethodDemo'
+}
+
+task runIterator(type: JavaExec) {
+    group = 'Design Patterns - Behavioral'
+    description = 'Run Iterator pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.behavioral.iterator.IteratorDemo'
+}
+
+task runState(type: JavaExec) {
+    group = 'Design Patterns - Behavioral'
+    description = 'Run State pattern example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.designpatterns.behavioral.state.StateDemo'
+}
+
+// Task to run all pattern examples
+task runAllPatterns {
+    group = 'Design Patterns'
+    description = 'Run all design pattern examples'
+    dependsOn runSingleton, runFactory, runAbstractFactory, runBuilder, runPrototype,
+               runAdapter, runBridge, runComposite, runDecorator, runFacade, runProxy,
+               runObserver, runStrategy, runCommand, runTemplateMethod, runIterator, runState
+}

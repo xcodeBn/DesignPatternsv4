@@ -1,0 +1,46 @@
+name: Pattern Examples
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  run-patterns:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        pattern:
+          # Creational Patterns
+          - Singleton
+          - Factory
+          - AbstractFactory
+          - Builder
+          - Prototype
+          # Structural Patterns
+          - Adapter
+          - Decorator
+          - Facade
+          - Proxy
+          # Behavioral Patterns
+          - Observer
+          - Strategy
+          - Command
+          - State
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'gradle'
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Run ${{ matrix.pattern }} Pattern Example
+      run: ./gradlew run${{ matrix.pattern }} --no-daemon
