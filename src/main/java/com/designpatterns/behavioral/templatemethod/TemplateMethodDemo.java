@@ -1,5 +1,7 @@
 package com.designpatterns.behavioral.templatemethod;
 
+import java.util.List;
+
 /**
  * Demo class demonstrating the Template Method Design Pattern.
  * Shows how the same algorithm structure can be used with different implementations.
@@ -147,6 +149,74 @@ public class TemplateMethodDemo {
         System.out.println(customOutput);
         System.out.println("--------------------------------------------------");
 
+        // Scenario 6: Hollywood Principle Demonstration
+        System.out.println("\n##########################################################");
+        System.out.println("SCENARIO 6: The Hollywood Principle");
+        System.out.println("##########################################################");
+        System.out.println("\n\"Don't call us, we'll call you!\"\n");
+
+        System.out.println("The Template Method pattern demonstrates the Hollywood Principle:");
+        System.out.println("• HIGH-LEVEL component (DataProcessor) controls the flow");
+        System.out.println("• LOW-LEVEL components (CSV/JSON/XML) just wait to be called");
+        System.out.println("• Subclasses NEVER call the template method themselves\n");
+
+        // Create a processor that tracks method calls to demonstrate the principle
+        class HollywoodDemoProcessor extends DataProcessor {
+            private int callCount = 0;
+
+            @Override
+            protected String readData(String source) {
+                callCount++;
+                System.out.println("  [" + callCount + "] 🎬 readData() called by template method");
+                return "demo,data\n1,value";
+            }
+
+            @Override
+            protected List<DataRecord> parseData(String rawData) {
+                callCount++;
+                System.out.println("  [" + callCount + "] 🎬 parseData() called by template method");
+                List<DataRecord> records = new java.util.ArrayList<>();
+                records.add(new DataRecord("1", "Demo", "100"));
+                return records;
+            }
+
+            @Override
+            protected String generateOutput(List<DataRecord> records) {
+                callCount++;
+                System.out.println("  [" + callCount + "] 🎬 generateOutput() called by template method");
+                return "demo output";
+            }
+
+            @Override
+            protected String getProcessorType() {
+                return "HOLLYWOOD-DEMO";
+            }
+
+            @Override
+            protected boolean validateData(List<DataRecord> records) {
+                callCount++;
+                System.out.println("  [" + callCount + "] 🎬 validateData() called by template method");
+                return super.validateData(records);
+            }
+        }
+
+        System.out.println(">>> Creating processor (subclass doesn't call processData)");
+        HollywoodDemoProcessor hollywoodDemo = new HollywoodDemoProcessor();
+
+        System.out.println(">>> CLIENT calls processData (not the subclass!)");
+        System.out.println(">>> Watch the HIGH-LEVEL template method call the LOW-LEVEL methods:\n");
+
+        hollywoodDemo.processData("hollywood_demo");
+
+        System.out.println("\n📝 Key Observations:");
+        System.out.println("   1. The subclass (HollywoodDemoProcessor) NEVER calls processData()");
+        System.out.println("   2. The client calls processData() on line 180");
+        System.out.println("   3. processData() (HIGH-LEVEL) calls the subclass methods (LOW-LEVEL)");
+        System.out.println("   4. The subclass methods are passive - they just wait to be called");
+        System.out.println("   5. Control flow: Client → Template Method → Subclass Methods");
+        System.out.println("\n✅ This is the Hollywood Principle in action!");
+        System.out.println("   The parent class says: \"Don't call me, I'll call you!\"");
+
         // Summary
         System.out.println("\n==========================================================");
         System.out.println("       TEMPLATE METHOD PATTERN DEMO COMPLETE");
@@ -157,6 +227,7 @@ public class TemplateMethodDemo {
         System.out.println("3. Promotes code reuse and consistency across implementations");
         System.out.println("4. Hook methods provide optional customization points");
         System.out.println("5. New processors can be added without modifying existing code");
+        System.out.println("6. Demonstrates Hollywood Principle: \"Don't call us, we'll call you\"");
         System.out.println("\nReal-world Applications:");
         System.out.println("• Data import/export in different formats");
         System.out.println("• Testing frameworks (setup, test, teardown)");

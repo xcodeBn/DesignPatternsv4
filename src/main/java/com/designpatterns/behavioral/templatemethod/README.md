@@ -186,6 +186,230 @@ In our example, we demonstrate the Template Method pattern with a data processin
 
 ---
 
+## The Hollywood Principle: "Don't Call Us, We'll Call You"
+
+The Template Method pattern is a perfect demonstration of the **Hollywood Principle**, one of the fundamental principles in object-oriented design.
+
+### What is the Hollywood Principle?
+
+In Hollywood, when actors audition, casting directors tell them:
+> "Don't call us, we'll call you."
+
+In software design, this means:
+- **High-level components** decide when to call low-level components
+- **Low-level components** don't call high-level components
+- The **flow of control** is inverted compared to traditional procedural programming
+
+### How Template Method Implements the Hollywood Principle
+
+```java
+// HIGH-LEVEL COMPONENT (Abstract Class)
+public abstract class DataProcessor {
+    // The template method controls the flow
+    public final void processData() {
+        readData();      // "I'll call YOU when it's time to read"
+        parseData();     // "I'll call YOU when it's time to parse"
+        validateData();  // "I'll call YOU when it's time to validate"
+        generateOutput(); // "I'll call YOU when it's time to output"
+    }
+
+    protected abstract void readData();
+    protected abstract void parseData();
+    // ... other methods
+}
+
+// LOW-LEVEL COMPONENT (Concrete Class)
+public class CSVDataProcessor extends DataProcessor {
+    // Just waits to be called by the template method
+    protected void readData() {
+        // "I'm here! Call me when you need me!"
+        // I don't call processData() - the client does
+    }
+}
+```
+
+### Traditional Approach vs Hollywood Principle
+
+#### ❌ Without Hollywood Principle (Traditional):
+```java
+public class CSVProcessor {
+    public void process() {
+        // Low-level component controls the flow
+        String data = readData();
+        List<Record> records = parseData(data);
+        validateData(records);
+        generateOutput(records);
+    }
+}
+
+public class JSONProcessor {
+    public void process() {
+        // DUPLICATED FLOW - same structure repeated
+        String data = readData();
+        List<Record> records = parseData(data);
+        validateData(records);
+        generateOutput(records);
+    }
+}
+```
+
+**Problems:**
+- Flow logic is duplicated in every class
+- No guarantee all processors follow same sequence
+- Hard to maintain consistency
+- Low-level components control the flow
+
+#### ✅ With Hollywood Principle (Template Method):
+```java
+public abstract class DataProcessor {
+    public final void processData() {
+        // HIGH-LEVEL component defines the flow ONCE
+        String data = readData();
+        List<Record> records = parseData(data);
+        validateData(records);
+        generateOutput(records);
+    }
+}
+
+public class CSVProcessor extends DataProcessor {
+    // LOW-LEVEL component just implements the steps
+    protected String readData() { /* CSV specific */ }
+    protected List<Record> parseData(String data) { /* CSV specific */ }
+}
+
+public class JSONProcessor extends DataProcessor {
+    // LOW-LEVEL component just implements the steps
+    protected String readData() { /* JSON specific */ }
+    protected List<Record> parseData(String data) { /* JSON specific */ }
+}
+```
+
+**Benefits:**
+- Flow logic defined once in high-level component
+- All processors guaranteed to follow same sequence
+- Easy to maintain - change one place
+- High-level component controls the flow
+
+### Key Characteristics of the Hollywood Principle
+
+1. **Inversion of Control (IoC)**
+   - Traditional: Low-level code calls high-level code
+   - Hollywood: High-level code calls low-level code
+
+2. **The Parent is in Charge**
+   ```java
+   // Parent (DataProcessor) says:
+   public final void processData() {
+       readData();    // I decide WHEN
+       parseData();   // I decide the ORDER
+       validate();    // I'm in CONTROL
+   }
+
+   // Child (CSVDataProcessor) says:
+   protected void readData() {
+       // I just do WHAT I'm told
+       // I don't call processData()
+   }
+   ```
+
+3. **Prevents Dependency Cycle**
+   - Without: Child calls parent, parent calls child (circular dependency)
+   - With: Only parent calls child (clean dependency)
+
+4. **Enforces Consistency**
+   - All implementations follow the exact same algorithm flow
+   - No way for subclasses to "forget" a step or change the order
+
+### Real-World Analogy: Restaurant Kitchen
+
+Think of a restaurant kitchen with a **head chef** and **line cooks**:
+
+#### ❌ Without Hollywood Principle:
+```
+Each cook decides their own flow:
+Cook 1: Chop → Season → Cook → Plate
+Cook 2: Season → Chop → Cook → Plate  (different order!)
+Cook 3: Chop → Cook → Plate           (forgot seasoning!)
+```
+Result: Inconsistent dishes, chaos!
+
+#### ✅ With Hollywood Principle:
+```
+Head Chef (Template Method): "Here's the process everyone follows:"
+1. Prep ingredients
+2. Season
+3. Cook
+4. Plate
+5. Garnish
+
+Line Cooks (Concrete Implementations):
+- French Cook: Implements steps with French techniques
+- Italian Cook: Implements steps with Italian techniques
+- Japanese Cook: Implements steps with Japanese techniques
+
+Head Chef calls each step in order. Cooks just execute.
+```
+Result: Consistent process, different flavors!
+
+### Why This Matters
+
+#### Reduces Coupling
+```java
+// Subclass doesn't need to know about the algorithm
+class CSVProcessor extends DataProcessor {
+    // I only know how to read CSV
+    // I don't need to know:
+    // - What happens before reading
+    // - What happens after reading
+    // - The overall algorithm flow
+}
+```
+
+#### Enables Framework Development
+- **Frameworks** define the high-level flow
+- **Applications** provide the specific implementations
+- Examples: JUnit (setUp → test → tearDown), Spring Boot, React lifecycle
+
+#### Prevents "Template Method Call" Anti-Pattern
+```java
+// ❌ WRONG - Violates Hollywood Principle
+class CSVProcessor extends DataProcessor {
+    public void doCustomProcessing() {
+        processData();  // Never call the template method yourself!
+    }
+}
+
+// ✅ CORRECT - Let clients call it
+class Client {
+    public static void main(String[] args) {
+        DataProcessor processor = new CSVProcessor();
+        processor.processData();  // Client calls it, not the subclass
+    }
+}
+```
+
+### Hollywood Principle in Other Patterns
+
+The Hollywood Principle appears in many design patterns:
+
+1. **Observer Pattern**: Subject calls observers when state changes
+2. **Strategy Pattern**: Context calls strategy when needed
+3. **Factory Method**: Framework calls factory methods when objects are needed
+4. **Dependency Injection**: Container calls setters/constructors
+
+### Summary: Hollywood Principle in Template Method
+
+| Aspect | Description |
+|--------|-------------|
+| **Who's in control?** | The abstract class (high-level) |
+| **Who calls whom?** | Parent calls child methods |
+| **Who defines the flow?** | The template method (parent) |
+| **Who implements steps?** | The concrete classes (children) |
+| **Can children call template method?** | No! Only clients should |
+| **Key benefit** | Single source of truth for algorithm flow |
+
+---
+
 ## When to Use Template Method
 
 ### ✅ Use When:

@@ -10,6 +10,44 @@ import java.util.List;
  * The Template Method pattern is useful when you have an algorithm with a fixed sequence
  * of steps, but the implementation of individual steps may vary.
  *
+ * <h2>The Hollywood Principle: "Don't call us, we'll call you"</h2>
+ *
+ * This class demonstrates the Hollywood Principle, a key design principle where:
+ * <ul>
+ *   <li><b>High-level components</b> (this abstract class) call low-level components</li>
+ *   <li><b>Low-level components</b> (subclasses) don't call the high-level components</li>
+ * </ul>
+ *
+ * In the Hollywood Principle:
+ * <ul>
+ *   <li>The abstract class is in control - it defines WHEN methods are called</li>
+ *   <li>Subclasses are passive - they only define WHAT happens in each step</li>
+ *   <li>Subclasses never call the template method directly</li>
+ *   <li>This inverts the control flow compared to traditional inheritance</li>
+ * </ul>
+ *
+ * Example:
+ * <pre>
+ * // The HIGH-LEVEL component (DataProcessor) says:
+ * // "Don't call me, I'll call you!"
+ * public final void processData() {
+ *     readData();    // I'll call YOU when it's time to read
+ *     parseData();   // I'll call YOU when it's time to parse
+ *     validateData(); // I'll call YOU when it's time to validate
+ * }
+ *
+ * // The LOW-LEVEL components (CSVDataProcessor, JSONDataProcessor)
+ * // just wait to be called and provide their implementation
+ * </pre>
+ *
+ * <b>Why is this important?</b>
+ * <ul>
+ *   <li>Prevents duplication - algorithm structure defined once</li>
+ *   <li>Enforces consistency - all subclasses follow same flow</li>
+ *   <li>Reduces coupling - subclasses don't need to know about the overall algorithm</li>
+ *   <li>Easier to maintain - changing algorithm structure only requires changing base class</li>
+ * </ul>
+ *
  * @author Hassan Bazzoun
  */
 public abstract class DataProcessor {
@@ -17,6 +55,12 @@ public abstract class DataProcessor {
     /**
      * The Template Method - defines the skeleton of the data processing algorithm.
      * This method is final to prevent subclasses from changing the algorithm structure.
+     *
+     * <b>Hollywood Principle in Action:</b>
+     * This method embodies "Don't call us, we'll call you" - it controls the flow
+     * and calls the subclass methods at the appropriate times. Subclasses should
+     * NEVER call this method directly on themselves; clients call it, and it calls
+     * the subclass implementations.
      *
      * The algorithm follows these steps:
      * 1. Read data from source
